@@ -1,0 +1,27 @@
+# .github/workflows/railway-apply.yml
+name: Railway apply
+
+on:
+  push:
+    branches: [main]
+    paths: [".railway/**"]
+
+# pull-requests: read lets the action resolve which merged PR the
+# pushed commit came from, to fetch that PR's pinned plan artifact.
+permissions:
+  contents: read
+  actions: read
+  pull-requests: read
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    # T-1984 test-only addition (not in the README): keeps the CLI from sending its usage event to Railway.
+    env:
+      DO_NOT_TRACK: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: railwayapp/config@v1
+        with:
+          command: apply
+          railway-token: ${{ secrets.RAILWAY_TOKEN }}
